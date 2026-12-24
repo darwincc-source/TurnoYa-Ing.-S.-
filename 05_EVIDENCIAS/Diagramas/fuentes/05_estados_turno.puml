@@ -1,0 +1,16 @@
+@startuml
+!include estilo.iuml
+left to right direction
+state "Pendiente" as P : espera en la cola
+state "En proceso" as E : guarda horaInicio
+state "Listo" as L : guarda horaFin
+state "Cancelado" as C : guarda el motivo
+[*] --> P : crear turno
+P --> E : Empezar\n[barbero sin otro\ncliente en proceso]
+E --> L : Marcar listo
+P --> C : Cancelar / No llegó
+L --> [*]
+C --> [*]
+note bottom of L : El pago se registra una sola vez\ny en cualquier estado menos Cancelado
+note bottom of E : Si supera el tiempo promedio\nse marca como demora
+@enduml

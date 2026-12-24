@@ -1,0 +1,30 @@
+TurnoYa 2.1.0 · Pruebas unitarias y de integración (npm test)
+Fecha: 23/12/2026 20:09 (hora de Perú) · Node.js v22.24.0
+
+▶ TurnoYa · Pruebas de Integración API + SQLite
+  ✔ GET /api/salud y GET /api/estado devuelven datos iniciales de SQLite (27.879257ms)
+  ✔ flujo completo de turno: crear, consultar, avanzar, pagar y exportar CSV (35.947318ms)
+  ✔ impide iniciar un segundo turno simultáneo para el mismo barbero (409 Conflict) (1.543765ms)
+  ✔ permite cancelar un turno pendiente y rechaza cancelar un turno ya listo (6.42726ms)
+  ✔ verifica PIN de roles y actualiza configuración de barbero y servicio (5.912256ms)
+  ✔ R4: rechaza un segundo turno a distancia con el mismo celular y lo permite en mostrador (6.497335ms)
+  ✔ responde 400 a cuerpos JSON que no son un objeto (null, lista o texto roto) (4.565023ms)
+  ✔ sigue en pie después de recibir una URL malformada (3.535735ms)
+  ✔ transmite por SSE el aviso de turno creado a las pantallas conectadas (5.291183ms)
+✔ TurnoYa · Pruebas de Integración API + SQLite (112.168237ms)
+▶ TurnoYa · Pruebas Unitarias de Lógica de Dominio
+  ✔ formatea códigos de turno y montos en soles (0.454151ms)
+  ✔ detecta correctamente cuando un turno en proceso excede el promedio (0.209552ms)
+  ✔ calcula espera total del barbero y posición en cola excluyendo cancelados (0.699477ms)
+  ✔ sugiere un barbero activo con menor espera cuando el elegido supera 30 min (0.189744ms)
+  ✔ valida datos de creación de turno (nombre, celular peruano, servicio y barbero activos) (0.1975ms)
+  ✔ calcula métricas del panel del dueño (ventas, métodos de pago, espera promedio y demoras) (0.392286ms)
+✔ TurnoYa · Pruebas Unitarias de Lógica de Dominio (3.480775ms)
+ℹ tests 15
+ℹ suites 2
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.802006

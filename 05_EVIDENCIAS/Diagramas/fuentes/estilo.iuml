@@ -1,0 +1,19 @@
+skinparam dpi 170
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundCorner 8
+skinparam ArrowColor #2A3419
+skinparam ArrowFontSize 12
+skinparam ArrowFontColor #141415
+skinparam NoteBackgroundColor #FBF6E3
+skinparam NoteBorderColor #A89F7E
+skinparam linetype polyline
+<style>
+usecase,component,class,rectangle,database,node,state,activity,participant,actor,artifact,package,entity {
+ BackgroundColor #F3F1EB
+ LineColor #2A3419
+ FontColor #141415
+}
+</style>

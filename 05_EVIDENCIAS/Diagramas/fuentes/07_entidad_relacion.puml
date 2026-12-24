@@ -1,0 +1,51 @@
+@startuml
+!include estilo.iuml
+hide circle
+skinparam linetype ortho
+entity servicios {
+ * **id** : TEXT <<PK>>
+ --
+ * nombre : TEXT
+ * descripcion : TEXT
+ * precio : REAL (> 0)
+ * minutos_promedio : INTEGER (> 0)
+ * imagen : TEXT
+ * activo : INTEGER (0/1)
+}
+entity barberos {
+ * **id** : TEXT <<PK>>
+ --
+ * nombre : TEXT
+ * especialidad : TEXT
+ * activo : INTEGER (0/1)
+}
+entity turnos {
+ * **numero** : INTEGER <<PK>>
+ --
+ * codigo : TEXT <<único>>
+ * cliente : TEXT
+ * celular : TEXT
+ * servicio_id : TEXT <<FK>>
+ * barbero_id : TEXT <<FK>>
+ * estado : TEXT
+ * origen : TEXT
+ * hora_llegada : INTEGER
+ hora_inicio : INTEGER
+ hora_fin : INTEGER
+ * pagado : INTEGER (0/1)
+ metodo_pago : TEXT
+ motivo_cancelacion : TEXT
+}
+entity llamados_personal {
+ * **id** : INTEGER <<PK>>
+ --
+ * turno_numero : INTEGER <<FK>>
+ * mensaje : TEXT
+ * atendido : INTEGER (0/1)
+ * creado_en : INTEGER
+ atendido_en : INTEGER
+}
+servicios ||--o{ turnos
+barberos ||--o{ turnos
+turnos ||--o{ llamados_personal
+@enduml

@@ -1,0 +1,83 @@
+@startuml
+!include estilo.iuml
+hide circle
+skinparam classAttributeIconSize 0
+class Servicio {
+ id
+ nombre
+ descripcion
+ precio
+ minutosPromedio
+ imagen
+ activo
+ --
+ actualizarServicio()
+}
+class Barbero {
+ id
+ nombre
+ especialidad
+ activo
+ --
+ esperaDeBarbero()
+ actualizarBarbero()
+}
+class Turno {
+ numero
+ codigo
+ cliente
+ celular
+ origen: qr | presencial
+ horaLlegada
+ horaInicio
+ horaFin
+ pagado
+ metodoPago
+ motivoCancelacion
+ --
+ crearTurno()
+ avanzarTurno()
+ cancelarTurno()
+ pagarTurno()
+ situacionDeTurno()
+ estaDemorado()
+}
+class LlamadoPersonal {
+ id
+ mensaje
+ atendido
+ creadoEn
+ atendidoEn
+ --
+ crearLlamado()
+ atenderLlamado()
+}
+enum EstadoTurno {
+ pendiente
+ proceso
+ listo
+ cancelado
+}
+enum MetodoPago {
+ Yape
+ Plin
+ Tarjeta
+ Efectivo
+}
+class PanelDelDia {
+ atendidos
+ ventas
+ porMetodo
+ esperaPromedio
+ rankingBarberos
+ demorados
+ --
+ calcularMetricasPanel()
+}
+Servicio "1" -- "0..*" Turno : solicitado en
+Barbero "1" -- "0..*" Turno : atiende
+Turno "1" -- "0..*" LlamadoPersonal : genera
+Turno --> EstadoTurno
+Turno --> MetodoPago
+PanelDelDia ..> Turno : resume
+@enduml

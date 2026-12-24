@@ -1,0 +1,22 @@
+@startuml
+!include estilo.iuml
+left to right direction
+skinparam packageStyle rectangle
+actor Cliente as C
+rectangle "TurnoYa · Vista Cliente" {
+ usecase "CU-01 Ver espera y servicios" as U1
+ usecase "CU-02 Separar turno" as U2
+ usecase "CU-02a Aceptar barbero sugerido" as U2a
+ usecase "CU-03 Consultar ticket" as U3
+ usecase "CU-04 Cancelar turno" as U4
+ usecase "CU-05 Llamar al personal" as U5
+ usecase "CU-06 Registrar pago" as U6
+}
+C --> U1
+C --> U2
+C --> U3
+U2 <.. U2a : <<extend>>
+U3 <.. U4 : <<extend>>
+U3 <.. U5 : <<extend>>
+U3 <.. U6 : <<extend>>
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+!include estilo.iuml
+|Cliente|
+start
+if (¿Dónde pide el turno?) then (a distancia)
+ :Escanea el QR o abre el enlace;
+ :Elige servicio y barbero;
+ |TurnoYa|
+ if (¿Espera mayor a 30 min?) then (sí)
+  :Sugiere al barbero con menor espera;
+ else (no)
+ endif
+ |Cliente|
+ :Confirma nombre y celular;
+else (en el local)
+ |Barbero|
+ :Registra turno presencial;
+endif
+|TurnoYa|
+:Asigna código y posición;
+:Avisa a todas las pantallas;
+|Barbero|
+if (¿El cliente llegó?) then (sí)
+ :Empezar;
+ |TurnoYa|
+ :Muestra «¡Te toca!» y controla el tiempo;
+ |Barbero|
+ :Marcar listo;
+ :Registrar cobro;
+ |TurnoYa|
+ :Guarda el pago y actualiza indicadores;
+else (no)
+ |Barbero|
+ :Marca «No llegó»;
+ |TurnoYa|
+ :Cancela y recalcula la cola;
+endif
+stop
+@enduml

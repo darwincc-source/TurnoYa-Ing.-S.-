@@ -1,0 +1,59 @@
+TurnoYa 2.1.0 · Resultados de la validación de extremo a extremo
+Fecha: 23/12/2026, 8:09:32 p. m. (hora de Perú)
+Entorno: Node.js v22.24.0, Chromium 159.0.8154.112
+Resultado: 27 de 27 escenarios pasan
+
+[PASA] EV-01 (RF-01, RF-02) El cliente ve la espera de cada barbero y los servicios con precio
+        3 barberos y 5 servicios; Luis figura libre
+[PASA] EV-02 (RF-04) Si la espera supera 30 min se sugiere otro barbero
+        Con Pedro esperarías unos 65 min. Luis te atiende en 0 min.Cambiar a Luis
+[PASA] EV-03 (RF-03) Datos inválidos se rechazan con un mensaje claro
+        El celular debe tener 9 dígitos y empezar con 9.
+[PASA] EV-04 (RF-03, RF-06) El cliente separa su turno y recibe su ticket
+        ticket A-14, estado En cola
+[PASA] EV-05 (RF-05) El mismo celular no puede separar un segundo turno a distancia
+        Este celular ya tiene un turno activo: A-14.
+[PASA] EV-06 (RF-06) Otro cliente recupera su ticket con código o celular
+        A-12 con 2 personas antes
+[PASA] EV-07 (RF-20) El PIN incorrecto no abre el tablero y el correcto sí
+        PIN 9999 rechazado, PIN 1234 aceptado
+[PASA] EV-08 (RF-10, RF-14) El tablero muestra la cola y marca en rojo la demora
+        2 pendientes y 1 atención demorada en rojo
+[PASA] EV-09 (RF-11) Con un cliente en proceso no se puede empezar otro
+        botón bloqueado y servidor responde 409
+[PASA] EV-10 (RF-10, RNF-01) El cambio del barbero llega solo al celular del cliente
+        el ticket pasó a «¡Te toca!» en 67 ms sin recargar
+[PASA] EV-11 (RF-08) El cliente llama al personal y el barbero lo ve
+        la solicitud aparece en el tablero y desaparece al atenderla
+[PASA] EV-12 (RF-10, RF-09) Se marca listo y se cobra; el pago no se puede repetir
+        S/ 20 con Yape; un segundo pago responde 409
+[PASA] EV-13 (RF-12) El barbero registra a un cliente que llegó sin turno
+        A-15 entra a la misma cola con origen PRESENCIAL
+[PASA] EV-14 (RF-13, RF-07) El barbero marca «No llegó» y el cliente cancela su propio turno
+        A-15: «No se presentó»; A-16 cancelado por la clienta; cancelar uno ya listo responde 400
+[PASA] EV-15 (RF-15) Los indicadores del panel coinciden con la base de datos
+        atendidos 9, ventas S/ 157, espera promedio 8 min
+[PASA] EV-16 (RF-14) La demora aparece como alerta para el dueño
+        Demora · A-10 · Pedro lleva 31 min en corte clásico (promedio: 20 min)
+[PASA] EV-17 (RF-18) Pausar a un barbero lo quita de la vista del cliente
+        Luis desaparece y vuelve sin recargar; el servidor rechaza turnos para él
+[PASA] EV-18 (RF-19) Cambiar una tarifa se refleja en el catálogo del cliente
+        Corte clásico pasó de S/ 15 a S/ 18 en la vista del cliente
+[PASA] EV-19 (RF-16) El historial filtra por estado y por texto
+        2 cancelados y 1 coincidencia para «carlos»
+[PASA] EV-20 (RF-17) El reporte CSV se descarga con todos los turnos
+        turnoya-reporte-hoy.csv con cabecera y 16 turnos
+[PASA] EV-21 (RF-21) El dueño obtiene el enlace para el código QR
+        el enlace apunta a la vista del cliente
+[PASA] EV-22 (RNF-01) Los cambios llegan a otra pantalla en menos de 1 segundo
+        21 cambios medidos en la misma máquina: mediana 28 ms, máximo 67 ms
+[PASA] EV-23 (RNF-02) Las tres vistas se usan desde 360 px sin desplazamiento horizontal
+        borde derecho del contenido (cliente, barbero, dueño): 360, 360, 360 px
+[PASA] EV-24 (RNF-04) El texto que escribe el cliente no se ejecuta como código
+        la etiqueta HTML se muestra como texto
+[PASA] EV-25 (RNF-03) Los datos siguen ahí después de reiniciar el servidor
+        17 turnos antes y después; A-14 sigue pagado con Yape
+[PASA] EV-26 (RNF-05) El servidor responde rápido con una jornada muy cargada
+        GET /api/estado con 317 turnos: mediana 1.9 ms, p95 2.7 ms (local)
+[PASA] EV-27 (General) No hubo errores de JavaScript sin controlar en las pantallas
+        0 errores durante todo el recorrido

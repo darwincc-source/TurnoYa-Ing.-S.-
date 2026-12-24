@@ -1,0 +1,37 @@
+@startuml
+!include estilo.iuml
+actor Cliente
+participant "Navegador\n(app.js)" as N
+participant "Dominio\n(turnos.js)" as D
+participant "API\n(api.js)" as A
+participant "Repositorio\n(database.js)" as R
+database SQLite as S
+participant "Otras pantallas\n(barbero, dueño)" as O
+Cliente -> N : elige servicio y barbero
+N -> D : sugerirMejorBarbero()
+alt la espera supera 30 min
+ D --> N : barbero con menor espera
+ N --> Cliente : «Cambiar a Luis»
+end
+Cliente -> N : confirma nombre y celular
+N -> D : validarTurnoInput()
+N -> A : POST /api/turnos
+A -> D : validarTurnoInput()
+alt datos no válidos
+ A --> N : 400 con mensaje
+else celular con turno activo (R4)
+ A -> R : crearTurno()
+ R --> A : error 409
+ A --> N : 409 con el código activo
+else correcto
+ A -> R : crearTurno()
+ R -> S : BEGIN, INSERT, COMMIT
+ S --> R : turno A-14
+ R --> A : turno
+ A ->> O : SSE estado_actualizado
+ A --> N : 201 + turno
+ N --> Cliente : ticket A-14
+ O -> A : GET /api/estado
+ A --> O : cola actualizada
+end
+@enduml

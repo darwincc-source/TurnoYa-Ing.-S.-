@@ -1,0 +1,31 @@
+@startuml
+!include estilo.iuml
+left to right direction
+skinparam packageStyle rectangle
+actor Barbero as B
+actor "Dueño" as D
+rectangle "TurnoYa · Vistas del personal (requieren PIN)" {
+ usecase "CU-06 Registrar pago" as U6
+ usecase "CU-07 Atender la cola" as U7
+ usecase "CU-08 Registrar turno presencial" as U8
+ usecase "CU-09 Marcar «No llegó»" as U9
+ usecase "CU-10 Atender llamados" as U10
+ usecase "CU-11 Ver indicadores y alertas" as U11
+ usecase "CU-12 Exportar reporte CSV" as U12
+ usecase "CU-13 Gestionar barberos y tarifas" as U13
+ usecase "Ingresar con PIN" as PIN
+}
+B --> U7
+B --> U8
+B --> U10
+U7 <.. U6 : <<extend>>
+U7 <.. U9 : <<extend>>
+D --> U10
+D --> U11
+D --> U12
+D --> U13
+U7 ..> PIN : <<include>>
+U8 ..> PIN : <<include>>
+U11 ..> PIN : <<include>>
+U13 ..> PIN : <<include>>
+@enduml

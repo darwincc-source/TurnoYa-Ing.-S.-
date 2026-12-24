@@ -1,0 +1,37 @@
+TurnoYa 2.1.0 · Verificación de la base de datos
+Fuente: respaldo_turnoya.sql restaurado en una base SQLite vacía
+
+PRAGMA integrity_check     -> ok
+PRAGMA foreign_key_check   -> sin filas huérfanas
+
+[PASA] Precio negativo: rechazado (CHECK constraint failed: precio > 0)
+[PASA] Estado inexistente: rechazado (CHECK constraint failed: estado IN ('pendiente', 'proceso', 'listo', 'cancelado'))
+[PASA] Método de pago inexistente: rechazado (CHECK constraint failed: metodo_pago IN ('Yape', 'Plin', 'Tarjeta', 'Efectivo') OR metodo_pago IS NULL)
+[PASA] Barbero inexistente: rechazado (FOREIGN KEY constraint failed)
+[PASA] Código repetido: rechazado (UNIQUE constraint failed: turnos.codigo)
+
+1. Cola activa por barbero y servicio
+codigo | cliente | barbero | servicio | estado | origen
+A-09 | Franco | Juan | Corte clásico | proceso | qr
+A-10 | Luciano | Pedro | Corte clásico | proceso | qr
+A-11 | Sebas | Pedro | Degradado | pendiente | qr
+A-12 | Óscar | Pedro | Corte + barba | pendiente | qr
+A-13 | Tomás | Juan | Perfilado de barba | pendiente | qr
+
+2. Ventas confirmadas del día agrupadas por método de pago
+metodo_pago | cantidad_pagos | total_soles
+Efectivo | 3 | 52.0
+Yape | 3 | 50.0
+Plin | 1 | 25.0
+Tarjeta | 1 | 10.0
+
+3. Servicios más solicitados (excluyendo cancelados)
+nombre | solicitudes | recaudado
+Corte clásico | 4 | 30.0
+Degradado | 4 | 60.0
+Perfilado de barba | 2 | 10.0
+Corte + barba | 2 | 25.0
+Corte niño | 1 | 12.0
+
+4. Solicitudes de atención al personal pendientes
+id | codigo | cliente | mensaje | creado_en

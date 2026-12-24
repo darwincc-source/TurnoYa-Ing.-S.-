@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Título de la presentación</title>
+<meta name="claude:search" content="Presentación interactiva de láminas unidas por una cinta continua. Cada clic o flecha mueve la cámara a la siguiente sin cortes. Ilustración plana de línea negra y colores pastel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#ECECF5;color:#000;font-family:Nunito,'Arial Rounded MT Bold',Arial,sans-serif;overflow:hidden}
+#stage{position:fixed;background:#fff;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#view{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+#world{position:absolute;left:0;top:0;height:720px;transform-origin:0 0}
+#world [data-fx]{transform-box:fill-box}
+#bar{position:fixed;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;transition:opacity .3s}
+#bar.idle{opacity:0}
+#bar:focus-within{opacity:1}
+#bar button{width:44px;height:44px;padding:0;border:0;background:none;border-radius:22px;display:grid;place-items:center;cursor:pointer;color:#000}
+#bar button:hover{background:#E4E4F2}
+#bar button:focus-visible{outline:2.5px solid #000;outline-offset:-3px}
+#bar button:disabled{opacity:.3;cursor:default;background:none}
+#bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bar i{width:14px;height:14px;border-radius:7px;border:1.5px solid #000;background:#fff;transition:width .3s,background .3s}
+#bar [aria-current=true] i{width:28px;background:#96D4C2}
+#dots{display:flex}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<main id="stage"><div id="view"><div id="world">
+<!--MUNDO-->
+</div></div></main>
+<nav id="bar" aria-label="Diapositivas">
+<button id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<span id="dots"></span>
+<button id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</nav>
+<div id="say" aria-live="polite"></div>
+<script>
+{
+// ===== CONFIGURACIÓN =====
+const NOMBRES=['Idea','Proceso'];
+const DUR=[3,5];
+// ===== MOTOR (no tocar) =====
+const N=NOMBRES.length;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const io=p=>p*p*(3-2*p);
+const out=p=>1-(1-p)**3;
+const back=p=>1+2.2*(p-1)**3+1.2*(p-1)**2;
+const keys=(K,T)=>{
+  if(T<=K[0][0])return K[0][1];
+  for(let i=1;i<K.length;i++)if(T<K[i][0]){const a=K[i-1],b=K[i];return a[1]+(b[1]-a[1])*io((T-a[0])/(b[0]-a[0]))}
+  return K[K.length-1][1];
+};
+const world=$('#world'),rib=$('#rib'),mid=$('#mid'),tip=$('#tip'),trail=$('#trail'),plane=$('#plane');
+world.style.width=N*1280+'px';
+// puntos de cada path, para traducir (x,y) a longitud
+const sample=p=>{const L=p.getTotalLength(),a=[];for(let l=0;l<L;l+=4){const q=p.getPointAtLength(l);a.push([l,q.x,q.y])}const q=p.getPointAtLength(L);a.push([L,q.x,q.y]);return a};
+const near=(S,xy)=>{const [x,y]=xy.split(',').map(Number);let b=0,m=1/0;for(const [l,u,v] of S){const d=(u-x)**2+(v-y)**2;if(d<m){m=d;b=l}}return b};
+const RS=sample(rib),RL=RS[RS.length-1][0];
+// línea de tiempo: en cada parada la cinta ya salió por el borde derecho
+const STOPS=[],CAM=[[0,0]],TIP=[[.2,0]];
+{let t=0;for(let i=0;i<N;i++){
+  if(i){CAM.push([t,(i-1)*1280],[t+Math.min(2,DUR[i]*.45),i*1280]);TIP.push([t,TIP[TIP.length-1][1]])}
+  const e=i===N-1?null:RS.find(s=>s[1]>=(i+1)*1280+50);
+  TIP.push([t+DUR[i]-1,e?e[0]:RL]);
+  t+=DUR[i];STOPS.push(t);
+}}
+const tAt=l=>{let a=0,b=STOPS[N-1];for(let i=0;i<30;i++){const m=(a+b)/2;keys(TIP,m)<l-1?a=m:b=m}return b};
+const FLY=[];let PL=0;
+if(trail){
+  const S=sample(trail);PL=S[S.length-1][0];
+  trail.dataset.paradas.split(' ').forEach((xy,i)=>{const l=near(S,xy);if(!i)FLY.push([STOPS[0],l]);else FLY.push([STOPS[i-1],FLY[FLY.length-1][1]],[STOPS[i]-1,l])});
+}
+const segs=$$('.seg').map(e=>({e,s:near(RS,e.dataset.en)}));
+segs.forEach((g,i)=>g.z=i+1<segs.length?segs[i+1].s:RL);
+const dash=(l,on,off)=>{let s='';for(let x=0;x<l;x+=on+off)s+=Math.min(on,l-x)+' '+off+' ';return s+'0 99999'};
+const items=$$('[data-fx]').map(e=>{const d=e.dataset;
+  // nada puede empezar tan tarde que no acabe antes de su parada
+  const t0=tAt(near(RS,d.en)),stop=STOPS.find(s=>s>t0-.01)??STOPS[N-1];
+  e.style.transformOrigin=d.fx==='bar'||d.fx==='grow'?'50% 100%':'50% 50%';
+  return{e,fx:d.fx,u:+d.u,t:Math.min(t0+ +d.d,stop-+d.u),p:-1}});
+const FX={
+  pop(s,p){s.opacity=clamp(p*3);s.transform=p<1?`scale(${Math.max(.01,back(p))})`:''},
+  rise(s,p){s.opacity=clamp(p*2);s.transform=p<1?`translateY(${36*(1-out(p))}px)`:''},
+  wipe(s,p){s.clipPath=p<1?`inset(-6px ${100*(1-io(p))}% -6px -6px)`:'';s.opacity=p>0?1:0},
+  down(s,p){s.clipPath=p<1?`inset(-6px -6px ${100*(1-io(p))}% -6px)`:'';s.opacity=p>0?1:0},
+  draw(s,p){s.strokeDasharray=p<1?`${io(p)} 2`:'';s.opacity=p>0?1:0},
+  bar(s,p){s.transform=p<1?`scaleY(${out(p)})`:'';s.opacity=p>0?1:0},
+  grow(s,p){s.transform=p<1?`scale(${Math.max(.01,back(p))})`:'';s.opacity=p>0?1:0}
+};
+let lastL=-1,lastQ=-1;
+function render(T){
+  const c=keys(CAM,T),z=1-.14*Math.sin(Math.PI*(c%1280)/1280);   // la cámara se aleja un poco a mitad del viaje
+  world.style.transform=`translate(640px,360px) scale(${z}) translate(${-c-640}px,-360px)`;
+  const L=Math.min(keys(TIP,T),RL);
+  if(L!==lastL){
+    lastL=L;
+    rib.style.strokeDasharray=`${L} 99999`;
+    for(const g of segs)g.e.style.strokeDasharray=`0 ${g.s} ${Math.max(0,Math.min(L,g.z)-g.s)} 99999`;
+    mid.setAttribute('stroke-dasharray',dash(L,10,12));
+    const p=rib.getPointAtLength(L);
+    tip.setAttribute('transform',`translate(${p.x} ${p.y})`);
+    tip.style.opacity=L>4?1:0;
+  }
+  if(trail){
+    const q=keys(FLY,T);
+    if(q!==lastQ){
+      lastQ=q;
+      trail.setAttribute('stroke-dasharray',dash(Math.max(0,q-16),2,8));
+      const a=trail.getPointAtLength(Math.max(0,q-6)),b=trail.getPointAtLength(Math.min(PL,q+6)),m=trail.getPointAtLength(q);
+      plane.setAttribute('transform',`translate(${m.x} ${m.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*57.3})`);
+    }
+    plane.style.opacity=trail.style.opacity=clamp((T-STOPS[0]+1.2)*3);
+  }
+  for(const i of items){const p=clamp((T-i.t)/i.u);if(p!==i.p){i.p=p;FX[i.fx](i.e.style,p)}}
+}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let T=0,at=0,raf=0,prev=0;
+$('#dots').innerHTML=NOMBRES.map((n,i)=>`<button class="dot" aria-label="Diapositiva ${i+1}"><i></i></button>`).join('');
+function tick(now){
+  const dt=Math.min(.05,(now-prev)/1000),goal=STOPS[at];prev=now;
+  const gap=goal-T,extra=STOPS.filter(s=>gap>0?s>T+.01&&s<goal:s<T-.01&&s>goal).length;
+  const v=(gap<0?2:1)*(1+extra*.8);
+  T=Math.abs(gap)<=dt*v?goal:T+Math.sign(gap)*dt*v;
+  render(T);
+  raf=T===goal?0:requestAnimationFrame(tick);
+}
+function go(n){
+  at=clamp(n,0,N-1);
+  $$('.dot').forEach((d,i)=>d.setAttribute('aria-current',i===at));
+  $('#prev').disabled=at===0;$('#next').disabled=at===N-1;
+  $('#say').textContent=`Diapositiva ${at+1} de ${N}: ${NOMBRES[at]}`;
+  if(calm){T=STOPS[at];render(T);return}
+  if(!raf){prev=performance.now();raf=requestAnimationFrame(tick)}
+}
+let sx=null,swiped=false;
+const stage=$('#stage'),bar=$('#bar');
+stage.addEventListener('pointerdown',e=>{sx=e.clientX;swiped=false});
+stage.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50){swiped=true;go(at+(e.clientX<sx?1:-1))}sx=null});
+stage.addEventListener('click',()=>{if(!swiped)go(at+1);swiped=false});
+$('#prev').onclick=()=>go(at-1);
+$('#next').onclick=()=>go(at+1);
+$$('.dot').forEach((d,i)=>d.onclick=()=>go(i));
+const full=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch(()=>{})}catch(e){}};
+$('#full').onclick=full;
+if(!document.fullscreenEnabled)$('#full').style.display='none';
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const onButton=e.target.closest&&e.target.closest('button');
+  if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)||(!onButton&&[' ','Enter'].includes(e.key))){e.preventDefault();go(at+1)}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(at-1)}
+  else if(/^[1-9]$/.test(e.key))go(+e.key-1);
+  else if(e.key==='Home')go(0);
+  else if(e.key==='End')go(N-1);
+  else if(e.key==='f'||e.key==='F')full();
+});
+let hide;
+const wake=()=>{bar.classList.remove('idle');clearTimeout(hide);if(document.fullscreenElement)hide=setTimeout(()=>bar.classList.add('idle'),2000)};
+addEventListener('pointermove',wake);document.addEventListener('fullscreenchange',wake);
+function fit(){
+  const W=innerWidth,H=innerHeight,k=Math.min(W/1280,H/720),h=720*k,top=(H-h)/2;
+  Object.assign(stage.style,{left:(W-1280*k)/2+'px',top:top+'px',width:1280*k+'px',height:h+'px'});
+  $('#view').style.transform=`scale(${k})`;
+  bar.style.top=Math.min(H-46,top+h+(H-top-h>60?8:-48))+'px';
+}
+addEventListener('resize',fit);
+fit();render(0);go(0);
+window.__deck={render,go,STOPS,get T(){return T}};
+}
+</script>
+</body>
+</html>

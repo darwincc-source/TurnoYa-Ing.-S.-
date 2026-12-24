@@ -1,0 +1,23 @@
+@startuml
+!include estilo.iuml
+left to right direction
+node "Celular del cliente" as M {
+ artifact "Navegador\nvista Cliente" as M1
+}
+node "Pantalla del barbero" as B {
+ artifact "Navegador\nvista Barbero" as B1
+}
+node "Equipo del dueño" as D {
+ artifact "Navegador\nvista Dueño" as D1
+}
+node "PC del local" as S {
+ node "Node.js 22.5+" as NJ {
+  artifact "server.js\npuerto 3000" as SV
+ }
+ database "turnoya.db" as DB
+}
+M1 --> SV : HTTP / SSE\n(wifi del local)
+B1 --> SV : HTTP / SSE
+D1 --> SV : HTTP / SSE
+SV --> DB : node:sqlite
+@enduml

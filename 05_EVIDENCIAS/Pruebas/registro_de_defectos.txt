@@ -1,0 +1,24 @@
+TurnoYa · Reproducción de los defectos encontrados en la revisión
+Cada línea repite el mismo caso en la versión original y en la corregida.
+
+== ANTES: versión 2.0.0 ==
+FALLA D4 barbero ocupado y demorado se muestra: P Pedro Libre ahora · Fade y degradados 0 min
+FALLA D5 servicio elegido "barba", tras una actualizacion queda "corte"
+FALLA D8 Juan (por defecto) supera 30 min: se muestra sugerencia
+FALLA D6 modal presencial con nino/luis queda corte/juan
+FALLA D7 tarifa escrita 99 queda 15
+FALLA D3 turno creado mientras otra carga estaba en curso aparece en el panel
+FALLA R4 segundo turno a distancia con el mismo celular -> 201
+FALLA D2 cuerpo JSON null -> 500 {"error":"Cannot read properties of null (reading 'cliente')"}
+FALLA D1 peticion GET // -> servidor CAIDO
+
+== DESPUÉS: versión 2.1.0 ==
+OK    D4 barbero ocupado y demorado se muestra: P Pedro Terminando un servicio · Fade y degradados 0 min
+OK    D5 servicio elegido "barba", tras una actualizacion queda "barba"
+OK    D8 Juan (por defecto) supera 30 min: se muestra sugerencia
+OK    D6 modal presencial con nino/luis queda nino/luis
+OK    D7 tarifa escrita 99 queda 99
+OK    D3 turno creado mientras otra carga estaba en curso aparece en el panel
+OK    R4 segundo turno a distancia con el mismo celular -> 409
+OK    D2 cuerpo JSON null -> 400 {"error":"JSON inválido en el cuerpo de la solicitud."}
+OK    D1 peticion GET // -> servidor sigue activo
